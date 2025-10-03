@@ -1,0 +1,67 @@
+import java.util.*;
+import java.util.stream.*;
+import java.util.Comparator;
+
+class Product {
+    private String name;
+    private double price;
+    private String category;
+
+    // Constructor
+    public Product(String name, double price, String category) {
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+
+    // Getters
+    public String getName() { return name; }
+    public double getPrice() { return price; }
+    public String getCategory() { return category; }
+
+    @Override
+    public String toString() {
+        return "Product [Name=" + name + ", Price=" + price + ", Category=" + category + "]";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Product> products = Arrays.asList(
+            new Product("Laptop", 75000, "Electronics"),
+            new Product("Phone", 50000, "Electronics"),
+            new Product("TV", 40000, "Electronics"),
+            new Product("Shirt", 1500, "Clothing"),
+            new Product("Jeans", 2500, "Clothing"),
+            new Product("Jacket", 3500, "Clothing"),
+            new Product("Rice", 1200, "Grocery"),
+            new Product("Wheat", 1000, "Grocery"),
+            new Product("Oil", 2200, "Grocery")
+        );
+
+        // 1. Group Products by Category
+        System.out.println("Products Grouped by Category:");
+        Map<String, List<Product>> productsByCategory = products.stream()
+            .collect(Collectors.groupingBy(Product::getCategory));
+        productsByCategory.forEach((category, list) -> {
+            System.out.println(category + ":");
+            list.forEach(System.out::println);
+        });
+
+        // 2. Find the Most Expensive Product in Each Category
+        System.out.println("\nMost Expensive Product in Each Category:");
+        Map<String, Optional<Product>> maxPriceByCategory = products.stream()
+            .collect(Collectors.groupingBy(
+                Product::getCategory,
+                Collectors.maxBy(Comparator.comparingDouble(Product::getPrice))
+            ));
+        maxPriceByCategory.forEach((category, productOpt) -> 
+            productOpt.ifPresent(p -> System.out.println(category + " → " + p))
+        );
+
+        // 3. Calculate the Average Price of All Products
+        double avgPrice = products.stream()
+            .collect(Collectors.averagingDouble(Product::getPrice));
+        System.out.println("\nAverage Price of All Products: " + avgPrice);
+    }
+}
